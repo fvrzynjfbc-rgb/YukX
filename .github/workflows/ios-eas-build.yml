@@ -6,8 +6,9 @@ on:
     branches: ["main", "master"]
 
 env:
-  # GitHub Actions Node 20 ogohlantirishini bartaraf etish
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # GitHub secret nomi aynan shu bo'lishi kerak (tavsiya: EXPO_TOKEN)
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
 jobs:
   build-ios:
@@ -23,26 +24,27 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Check Expo access token secret
+      - name: Verify EXPO_TOKEN secret
         run: |
-          if [ -z "${{ secrets.EXPO_TOKEN }}" ] && [ -z "${{ secrets.EAS_TOKEN }}" ]; then
-            echo "::error::GitHub → Settings → Secrets → Actions: EXPO_TOKEN yoki EAS_TOKEN qo'shing."
-            echo "Token: https://expo.dev/accounts/[username]/settings/access-tokens"
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN secret topilmadi yoki bo'sh."
+            echo "GitHub: YukX repo → Settings → Secrets and variables → Actions → New repository secret"
+            echo "Name: EXPO_TOKEN"
+            echo "Value: https://expo.dev/settings/access-tokens dan yaratilgan token"
             exit 1
           fi
+          echo "EXPO_TOKEN mavjud (uzunlik: ${#EXPO_TOKEN})"
 
       - name: Setup Expo and EAS CLI
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN || secrets.EAS_TOKEN }}
+          token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install dependencies
         run: npm ci
 
       - name: Link EAS project (agar app.json da projectId bo'lmasa)
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.EAS_TOKEN }}
         run: |
           node -e "
             const c = require('./app.json');
@@ -52,19 +54,16 @@ jobs:
           " && exit 0
           if [ -z "${{ secrets.EAS_PROJECT_ID }}" ]; then
             echo "::error::app.json da extra.eas.projectId yo'q."
-            echo "Lokalda: cd D:\\YukX && npx eas init"
-            echo "Yoki GitHub secret qo'shing: EAS_PROJECT_ID (expo.dev loyiha ID)"
+            echo "Windows: cd D:\\YukX && npx eas login && npx eas init"
+            echo "Keyin app.json ni commit qiling yoki GitHub secret: EAS_PROJECT_ID"
             exit 1
           fi
           eas init --id "${{ secrets.EAS_PROJECT_ID }}" --non-interactive --force
 
       - name: Verify Expo login
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.EAS_TOKEN }}
         run: eas whoami
 
       - name: Build iOS via EAS
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.EAS_TOKEN }}
           EXPO_NO_TELEMETRY: "1"
         run: eas build -p ios --profile production --non-interactive --no-wait
