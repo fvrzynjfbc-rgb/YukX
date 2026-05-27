@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "YukX",
+    "slug": "yukx",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./yukx-icon.png",
+    "scheme": "yukx",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.yukx.yukxati"
+    },
+    "android": {
+      "package": "com.yukx.yukxati",
+      "newArchEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./yukx-icon.png",
+        "backgroundColor": "#0f766e"
+      }
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker",
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Yuk xati chekida logotip uchun rasm tanlash."
+        }
+      ]
+    ]
+  }
+}

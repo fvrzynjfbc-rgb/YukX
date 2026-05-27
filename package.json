@@ -1,0 +1,41 @@
+{
+  "name": "yukx-yukxati",
+  "version": "1.0.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "cross-env EXPO_NO_DEPENDENCY_VALIDATION=1 expo start",
+    "start:online": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "apk": "npm run build:apk",
+    "apk:release": "npm run build:apk",
+    "build:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\create-apk-simple.ps1 -AutoJdk -JdkVersion 17 -BuildType release",
+    "build:apk:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\create-apk-simple.ps1 -AutoJdk -JdkVersion 17 -BuildType debug",
+    "build:ios": "npx eas build -p ios --profile production --non-interactive",
+    "build:ios:preview": "npx eas build -p ios --profile preview --non-interactive"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.1.2",
+    "@react-native-community/datetimepicker": "8.4.1",
+    "@react-navigation/bottom-tabs": "^7.4.7",
+    "@react-navigation/native": "^7.1.18",
+    "expo": "^53.0.22",
+    "expo-asset": "~11.1.7",
+    "expo-constants": "~17.1.8",
+    "expo-file-system": "~18.1.11",
+    "expo-image-picker": "~16.1.4",
+    "expo-print": "~14.1.4",
+    "expo-status-bar": "~2.2.3",
+    "react": "19.0.0",
+    "react-native": "0.79.6",
+    "react-native-safe-area-context": "5.4.0",
+    "react-native-screens": "~4.11.1",
+    "react-native-view-shot": "4.0.3"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "eas-cli": "^18.8.1"
+  }
+}
