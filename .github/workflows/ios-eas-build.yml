@@ -7,8 +7,6 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # GitHub secret nomi aynan shu bo'lishi kerak (tavsiya: EXPO_TOKEN)
-  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
 jobs:
   build-ios:
@@ -24,22 +22,40 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Verify EXPO_TOKEN secret
+      # Repository secret: EXPO_TOKEN yoki EAS_TOKEN (ikkalasidan biri)
+      - name: Load Expo token into EXPO_TOKEN
+        env:
+          SECRET_EXPO: ${{ secrets.EXPO_TOKEN }}
+          SECRET_EAS: ${{ secrets.EAS_TOKEN }}
         run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EXPO_TOKEN secret topilmadi yoki bo'sh."
-            echo "GitHub: YukX repo → Settings → Secrets and variables → Actions → New repository secret"
-            echo "Name: EXPO_TOKEN"
-            echo "Value: https://expo.dev/settings/access-tokens dan yaratilgan token"
+          if [ -n "$SECRET_EXPO" ]; then
+            echo "EXPO_TOKEN=$SECRET_EXPO" >> "$GITHUB_ENV"
+            echo "Token manbasi: EXPO_TOKEN secret"
+          elif [ -n "$SECRET_EAS" ]; then
+            echo "EXPO_TOKEN=$SECRET_EAS" >> "$GITHUB_ENV"
+            echo "Token manbasi: EAS_TOKEN secret"
+          else
+            echo "::error::Expo token topilmadi."
+            echo "GitHub: repo Settings → Secrets and variables → Actions → Repository secrets"
+            echo "Yangi secret: Name = EXPO_TOKEN (tavsiya) yoki EAS_TOKEN"
+            echo "Value: https://expo.dev/settings/access-tokens"
+            echo "Eslatma: Environment secrets ishlamaydi — faqat Repository secrets."
             exit 1
           fi
-          echo "EXPO_TOKEN mavjud (uzunlik: ${#EXPO_TOKEN})"
+
+      - name: Verify EXPO_TOKEN
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN bo'sh"
+            exit 1
+          fi
+          echo "EXPO_TOKEN yuklandi (uzunlik: ${#EXPO_TOKEN})"
 
       - name: Setup Expo and EAS CLI
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          token: ${{ env.EXPO_TOKEN }}
 
       - name: Install dependencies
         run: npm ci
@@ -55,7 +71,6 @@ jobs:
           if [ -z "${{ secrets.EAS_PROJECT_ID }}" ]; then
             echo "::error::app.json da extra.eas.projectId yo'q."
             echo "Windows: cd D:\\YukX && npx eas login && npx eas init"
-            echo "Keyin app.json ni commit qiling yoki GitHub secret: EAS_PROJECT_ID"
             exit 1
           fi
           eas init --id "${{ secrets.EAS_PROJECT_ID }}" --non-interactive --force
