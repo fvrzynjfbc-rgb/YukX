@@ -3,6 +3,11 @@
     "version": ">= 10.0.0"
   },
   "build": {
+    "ci": {
+      "ios": {
+        "simulator": true
+      }
+    },
     "preview": {
       "android": {
         "buildType": "apk"

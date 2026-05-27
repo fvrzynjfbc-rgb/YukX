@@ -42,6 +42,7 @@ jobs:
         with:
           eas-version: latest
           token: ${{ env.EXPO_TOKEN }}
+          eas-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -60,7 +61,15 @@ jobs:
       - name: Verify Expo login
         run: eas whoami
 
-      - name: Build iOS via EAS
+      # CI: simulator build (Apple Developer hisobisiz ishlaydi).
+      # App Store .ipa uchun: expo.dev → Project → Credentials → iOS sozlang,
+      # keyin lokalda: eas build -p ios --profile production
+      - name: Build iOS (CI simulator) via EAS
         env:
           EXPO_NO_TELEMETRY: "1"
-        run: eas build -p ios --profile production --non-interactive --no-wait
+        run: |
+          set -e
+          eas build -p ios --profile ci --non-interactive --no-wait 2>&1 | tee eas-build.log
+          echo "---"
+          echo "Build Expo dashboardda: https://expo.dev/accounts/[account]/projects/yukx/builds"
+          grep -i "https://expo.dev" eas-build.log || true
