@@ -11,15 +11,23 @@
       "**/*"
     ],
     "ios": {
-      "bundleIdentifier": "com.yukx.yukxati"
+      "bundleIdentifier": "com.yukx.yukxati",
+      "buildNumber": "3",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.yukx.yukxati",
+      "versionCode": 3,
       "newArchEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./yukx-icon.png",
         "backgroundColor": "#0f766e"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "@react-native-community/datetimepicker",
@@ -30,6 +38,11 @@
           "photosPermission": "Yuk xati chekida logotip uchun rasm tanlash."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5b686079-40ef-4b5d-8376-c02183905817"
+      }
+    }
   }
 }
