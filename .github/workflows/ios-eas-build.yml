@@ -20,9 +20,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      # Repository secret: EXPO_TOKEN yoki EAS_TOKEN (ikkalasidan biri)
       - name: Load Expo token into EXPO_TOKEN
         env:
           SECRET_EXPO: ${{ secrets.EXPO_TOKEN }}
@@ -35,21 +33,9 @@ jobs:
             echo "EXPO_TOKEN=$SECRET_EAS" >> "$GITHUB_ENV"
             echo "Token manbasi: EAS_TOKEN secret"
           else
-            echo "::error::Expo token topilmadi."
-            echo "GitHub: repo Settings → Secrets and variables → Actions → Repository secrets"
-            echo "Yangi secret: Name = EXPO_TOKEN (tavsiya) yoki EAS_TOKEN"
-            echo "Value: https://expo.dev/settings/access-tokens"
-            echo "Eslatma: Environment secrets ishlamaydi — faqat Repository secrets."
+            echo "::error::Expo token topilmadi. Repository secret: EXPO_TOKEN"
             exit 1
           fi
-
-      - name: Verify EXPO_TOKEN
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EXPO_TOKEN bo'sh"
-            exit 1
-          fi
-          echo "EXPO_TOKEN yuklandi (uzunlik: ${#EXPO_TOKEN})"
 
       - name: Setup Expo and EAS CLI
         uses: expo/expo-github-action@v8
@@ -60,20 +46,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Link EAS project (agar app.json da projectId bo'lmasa)
+      - name: Link or create EAS project
         run: |
-          node -e "
-            const c = require('./app.json');
-            const id = c?.expo?.extra?.eas?.projectId;
-            if (id) { console.log('EAS projectId:', id); process.exit(0); }
-            process.exit(1);
-          " && exit 0
-          if [ -z "${{ secrets.EAS_PROJECT_ID }}" ]; then
-            echo "::error::app.json da extra.eas.projectId yo'q."
-            echo "Windows: cd D:\\YukX && npx eas login && npx eas init"
-            exit 1
+          if node -e "const id=require('./app.json').expo?.extra?.eas?.projectId; process.exit(id?0:1)"; then
+            echo "EAS projectId mavjud:"
+            node -e "console.log(require('./app.json').expo.extra.eas.projectId)"
+          else
+            echo "projectId yo'q — eas init ishga tushiriladi..."
+            eas init --non-interactive --force
+            node -e "const id=require('./app.json').expo?.extra?.eas?.projectId; if(!id){console.error('eas init projectId qaytarmadi'); process.exit(1)}; console.log('Yangi projectId:', id)"
           fi
-          eas init --id "${{ secrets.EAS_PROJECT_ID }}" --non-interactive --force
 
       - name: Verify Expo login
         run: eas whoami
